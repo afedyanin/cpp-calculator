@@ -27,6 +27,64 @@ void PrintError(std::string_view message)
 
 } // namespace
 
+void Calculator::Set(Number number)
+{
+    current_number_ = number;
+}
+
+Number Calculator::GetNumber() const
+{
+    return current_number_;
+}
+
+void Calculator::Add(Number number)
+{
+    current_number_ += number;
+}
+
+void Calculator::Sub(Number number)
+{
+    current_number_ -= number;
+}
+
+void Calculator::Div(Number number)
+{
+    current_number_ /= number;
+}
+
+void Calculator::Mul(Number number)
+{
+    current_number_ *= number;
+}
+
+void Calculator::Pow(Number number)
+{
+    current_number_ = std::pow(current_number_, number);
+}
+
+void Calculator::Save()
+{
+    memory_number_ = current_number_;
+    has_memory_ = true;
+}
+
+void Calculator::Load()
+{
+    if (has_memory_) {
+        current_number_ = memory_number_;
+    }
+}
+
+bool Calculator::HasMem() const
+{
+    return has_memory_;
+}
+
+std::string Calculator::GetNumberRepr() const
+{
+    return std::to_string(current_number_);
+}
+
 std::optional<Number> ReadNumber()
 {
     Number value = 0;
@@ -76,8 +134,8 @@ bool RunCalculatorCycle()
         return false;
     }
 
-    Number current_value = *first_number;
-    std::optional<Number> memory;
+    Calculator calculator;
+    calculator.Set(*first_number);
 
     std::string command;
     while (std::cin >> command) {
@@ -92,13 +150,27 @@ bool RunCalculatorCycle()
                 return false;
             }
 
-            current_value = ApplyOperation(current_value, command, *operand);
+            if (command == kAdd) {
+                calculator.Add(*operand);
+            }
+            else if (command == kSubtract) {
+                calculator.Sub(*operand);
+            }
+            else if (command == kMultiply) {
+                calculator.Mul(*operand);
+            }
+            else if (command == kDivide) {
+                calculator.Div(*operand);
+            }
+            else {
+                calculator.Pow(*operand);
+            }
         }
         else if (command == kPrint) {
-            std::cout << current_value << '\n';
+            std::cout << calculator.GetNumber() << '\n';
         }
         else if (command == kClear) {
-            current_value = 0;
+            calculator.Set(0);
         }
         else if (command == kAssign) {
             const std::optional<Number> new_value = ReadNumber();
@@ -106,18 +178,18 @@ bool RunCalculatorCycle()
                 return false;
             }
 
-            current_value = *new_value;
+            calculator.Set(*new_value);
         }
         else if (command == kSave) {
-            memory = current_value;
+            calculator.Save();
         }
         else if (command == kLoad) {
-            if (!memory) {
+            if (!calculator.HasMem()) {
                 PrintError("Memory is empty");
                 return false;
             }
 
-            current_value = *memory;
+            calculator.Load();
         }
         else if (command == kQuit) {
             return true;

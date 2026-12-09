@@ -1,9 +1,52 @@
 #pragma once
 
 #include <optional>
+#include <string>
 #include <string_view>
 
 using Number = double;
+
+// Калькулятор: хранит текущее число и ячейку памяти.
+class Calculator {
+  public:
+    // Заменяет текущее число на number.
+    void Set(Number number);
+
+    // Возвращает текущий результат вычислений.
+    [[nodiscard]] Number GetNumber() const;
+
+    // Прибавляет number к текущему результату.
+    void Add(Number number);
+
+    // Вычитает number из текущего результата.
+    void Sub(Number number);
+
+    // Делит текущий результат на number.
+    void Div(Number number);
+
+    // Умножает текущий результат на number.
+    void Mul(Number number);
+
+    // Возводит текущий результат в степень number.
+    void Pow(Number number);
+
+    // Сохраняет текущий результат в ячейку памяти.
+    void Save();
+
+    // Загружает число из памяти в текущий результат.
+    void Load();
+
+    // Возвращает true, если ячейка памяти непустая.
+    [[nodiscard]] bool HasMem() const;
+
+    // Возвращает текущий результат как std::string через std::to_string.
+    [[nodiscard]] std::string GetNumberRepr() const;
+
+  private:
+    Number current_number_ = 0;
+    Number memory_number_ = 0;
+    bool has_memory_ = false;
+};
 
 // Читает число из стандартного ввода.
 // Возвращает std::nullopt, если ввод не является числом.
