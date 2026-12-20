@@ -62,24 +62,6 @@ void Calculator::Pow(Number number)
     current_number_ = std::pow(current_number_, number);
 }
 
-void Calculator::Save()
-{
-    memory_number_ = current_number_;
-    has_memory_ = true;
-}
-
-void Calculator::Load()
-{
-    if (has_memory_) {
-        current_number_ = memory_number_;
-    }
-}
-
-bool Calculator::HasMem() const
-{
-    return has_memory_;
-}
-
 std::string Calculator::GetNumberRepr() const
 {
     return std::to_string(current_number_);
@@ -137,6 +119,9 @@ bool RunCalculatorCycle()
     Calculator calculator;
     calculator.Set(*first_number);
 
+    Number memory_number = 0;
+    bool has_memory = false;
+
     std::string command;
     while (std::cin >> command) {
         if (IsOperation(command)) {
@@ -181,15 +166,16 @@ bool RunCalculatorCycle()
             calculator.Set(*new_value);
         }
         else if (command == kSave) {
-            calculator.Save();
+            memory_number = calculator.GetNumber();
+            has_memory = true;
         }
         else if (command == kLoad) {
-            if (!calculator.HasMem()) {
+            if (!has_memory) {
                 PrintError("Memory is empty");
                 return false;
             }
 
-            calculator.Load();
+            calculator.Set(memory_number);
         }
         else if (command == kQuit) {
             return true;

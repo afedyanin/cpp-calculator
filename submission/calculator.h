@@ -6,7 +6,7 @@
 
 using Number = double;
 
-// Калькулятор: хранит текущее число и ячейку памяти.
+// Калькулятор: хранит текущее число.
 class Calculator {
   public:
     // Заменяет текущее число на number.
@@ -30,22 +30,11 @@ class Calculator {
     // Возводит текущий результат в степень number.
     void Pow(Number number);
 
-    // Сохраняет текущий результат в ячейку памяти.
-    void Save();
-
-    // Загружает число из памяти в текущий результат.
-    void Load();
-
-    // Возвращает true, если ячейка памяти непустая.
-    [[nodiscard]] bool HasMem() const;
-
     // Возвращает текущий результат как std::string через std::to_string.
     [[nodiscard]] std::string GetNumberRepr() const;
 
   private:
     Number current_number_ = 0;
-    Number memory_number_ = 0;
-    bool has_memory_ = false;
 };
 
 // Читает число из стандартного ввода.
