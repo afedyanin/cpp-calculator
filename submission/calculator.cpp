@@ -64,7 +64,12 @@ void Calculator::Pow(Number number)
 
 void Calculator::Save()
 {
-    memory_number_ = current_number_;
+    SaveNumber(current_number_);
+}
+
+void Calculator::SaveNumber(Number number)
+{
+    memory_number_ = number;
     has_memory_ = true;
 }
 
@@ -73,6 +78,17 @@ void Calculator::Load()
     if (has_memory_) {
         current_number_ = memory_number_;
     }
+}
+
+Number Calculator::GetMemory() const
+{
+    return memory_number_;
+}
+
+void Calculator::ClearMemory()
+{
+    memory_number_ = 0;
+    has_memory_ = false;
 }
 
 bool Calculator::HasMem() const

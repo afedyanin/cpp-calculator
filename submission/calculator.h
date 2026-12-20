@@ -33,8 +33,18 @@ class Calculator {
     // Сохраняет текущий результат в ячейку памяти.
     void Save();
 
+    // Сохраняет number в ячейку памяти.
+    void SaveNumber(Number number);
+
     // Загружает число из памяти в текущий результат.
     void Load();
+
+    // Возвращает число из ячейки памяти.
+    // Предусловие: HasMem() == true.
+    [[nodiscard]] Number GetMemory() const;
+
+    // Очищает ячейку памяти.
+    void ClearMemory();
 
     // Возвращает true, если ячейка памяти непустая.
     [[nodiscard]] bool HasMem() const;
