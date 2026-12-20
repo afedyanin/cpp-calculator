@@ -225,22 +225,24 @@ void MainWindow::OnClearClicked()
 
 void MainWindow::OnMemorySaveClicked()
 {
-    calculator_.SaveNumber(active_number_);
+    memory_number_ = active_number_;
+    has_memory_ = true;
     ui_->l_memory->setText("M");
 }
 
 void MainWindow::OnMemoryRecallClicked()
 {
-    if (!calculator_.HasMem()) {
+    if (!has_memory_) {
         return;
     }
-    active_number_ = calculator_.GetMemory();
+    active_number_ = memory_number_;
     input_number_.clear();
     ui_->l_result->setText(QString::number(active_number_));
 }
 
 void MainWindow::OnMemoryClearClicked()
 {
-    calculator_.ClearMemory();
+    has_memory_ = false;
+    memory_number_ = 0;
     ui_->l_memory->clear();
 }

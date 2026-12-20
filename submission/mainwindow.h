@@ -49,4 +49,6 @@ private:
     QString input_number_;
     Number active_number_ = 0;
     Operation current_operation_ = Operation::NO_OPERATION;
+    Number memory_number_ = 0;
+    bool has_memory_ = false;
 };
