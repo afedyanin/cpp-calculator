@@ -97,6 +97,9 @@ private slots:
     void TestSimpleOperations();
     void TestAdvancedOperations();
     void TestMemory();
+    void TestInputNormalization();
+    void TestFormulaResetAfterEquals();
+    void TestOperationChange();
 
 
 private:
@@ -312,6 +315,89 @@ void TestYourApp::TestMemory()
         pushButton("=");
         PRAC_COMPARE2(l_result->text(), "1", "Текст l_result не совпадает с ожидаемым");
     }
+}
+
+
+void TestYourApp::TestInputNormalization()
+{
+    // "±" сразу после запуска не должен показывать "-0".
+    pushButton(operations["+-"]);
+    checkLabels("", "0", "");
+
+    // Стирание "-8" до одного минуса не должно показывать "-0".
+    inputNumber("8");
+    pushButton(operations["+-"]);
+    checkLabels("", "-8", "");
+    pushButton("⌫");
+    checkLabels("", "0", "");
+}
+
+
+void TestYourApp::TestFormulaResetAfterEquals()
+{
+    {
+        inputNumber("1");
+        pushButton(operations["+"]);
+        inputNumber("2");
+        pushButton("=");
+        checkLabels("", "3", "1 + 2 =");
+
+        // Набор нового числа начинает новую формулу.
+        inputNumber("7");
+        checkLabels("", "7", "");
+    }
+
+    pushButton("C");
+
+    {
+        // "±" после "=" не должен превращать результат в "-0".
+        inputNumber("2");
+        pushButton(operations["+"]);
+        inputNumber("3");
+        pushButton("=");
+        pushButton(operations["+-"]);
+        checkLabels("", "5", "2 + 3 =");
+    }
+
+    pushButton("C");
+
+    {
+        // После MR набор нового числа начинает новую формулу.
+        inputNumber("1");
+        pushButton(operations["+"]);
+        inputNumber("2");
+        pushButton("=");
+        pushButton("MS");
+        checkLabels("M", "3", "1 + 2 =");
+        pushButton("MR");
+        checkLabels("M", "3", "1 + 2 =");
+
+        inputNumber("7");
+        checkLabels("M", "7", "");
+        pushButton("MC");
+    }
+}
+
+
+void TestYourApp::TestOperationChange()
+{
+    inputNumber("3");
+    pushButton(operations["+"]);
+    checkLabels("", "3", "3 +");
+
+    // При наборе второго операнда формула должна сохраняться.
+    inputNumber("6");
+    checkLabels("", "6", "3 +");
+
+    // Смена операции меняет только знак и не трогает набранное число.
+    pushButton(operations["*"]);
+    checkLabels("", "6", "3 ×");
+
+    pushButton(operations["+-"]);
+    checkLabels("", "-6", "3 ×");
+
+    pushButton("=");
+    checkLabels("", "-18", "3 × -6 =");
 }
 
 

@@ -17,14 +17,18 @@ QString RemoveLeadingZeroes(const QString& text)
 
 QString NormalizeNumber(const QString& text)
 {
-    if (text.isEmpty()) {
+    if (text.isEmpty() || text == "-") {
         return "0";
     }
     if (text.startsWith('.')) {
         return NormalizeNumber("0" + text);
     }
     if (text.startsWith('-')) {
-        return "-" + NormalizeNumber(text.mid(1));
+        const QString unsigned_text = NormalizeNumber(text.mid(1));
+        if (unsigned_text == "0") {
+            return "0";
+        }
+        return "-" + unsigned_text;
     }
     if (text.startsWith('0') && !text.startsWith("0.")) {
         return NormalizeNumber(RemoveLeadingZeroes(text));
@@ -104,6 +108,9 @@ void MainWindow::SetText(const QString& text)
 
 void MainWindow::AddText(const QString& suffix)
 {
+    if (current_operation_ == Operation::NO_OPERATION) {
+        ui_->l_formula->clear();
+    }
     SetText(input_number_ + suffix);
 }
 
@@ -111,13 +118,13 @@ void MainWindow::SetOperation(Operation operation)
 {
     if (current_operation_ == Operation::NO_OPERATION) {
         calculator_.Set(active_number_);
+        input_number_.clear();
     }
 
     current_operation_ = operation;
     ui_->l_formula->setText(QString("%1 %2")
                                 .arg(QString::number(calculator_.GetNumber()))
                                 .arg(OperationToString(current_operation_)));
-    input_number_.clear();
 }
 
 void MainWindow::OnDigitClicked()
@@ -137,6 +144,9 @@ void MainWindow::OnDotClicked()
 
 void MainWindow::OnSignClicked()
 {
+    if (input_number_.isEmpty()) {
+        return;
+    }
     if (input_number_.startsWith("-")) {
         SetText(input_number_.mid(1));
     } else {
@@ -155,21 +165,16 @@ void MainWindow::OnBackspaceClicked()
 
 void MainWindow::OnOperationClicked()
 {
-    auto* button = qobject_cast<QPushButton*>(sender());
-    if (button == nullptr) {
-        return;
-    }
-
-    const QString text = button->text();
-    if (text == "+") {
+    const QObject* clicked_button = sender();
+    if (clicked_button == ui_->btn_add) {
         SetOperation(Operation::ADDITION);
-    } else if (text == "−") {
+    } else if (clicked_button == ui_->btn_subtract) {
         SetOperation(Operation::SUBTRACTION);
-    } else if (text == "×") {
+    } else if (clicked_button == ui_->btn_multiply) {
         SetOperation(Operation::MULTIPLICATION);
-    } else if (text == "÷") {
+    } else if (clicked_button == ui_->btn_divide) {
         SetOperation(Operation::DIVISION);
-    } else if (text == "xʸ") {
+    } else if (clicked_button == ui_->btn_power) {
         SetOperation(Operation::POWER);
     }
 }
@@ -220,22 +225,24 @@ void MainWindow::OnClearClicked()
 
 void MainWindow::OnMemorySaveClicked()
 {
-    calculator_.SaveNumber(active_number_);
+    memory_number_ = active_number_;
+    has_memory_ = true;
     ui_->l_memory->setText("M");
 }
 
 void MainWindow::OnMemoryRecallClicked()
 {
-    if (!calculator_.HasMem()) {
+    if (!has_memory_) {
         return;
     }
-    active_number_ = calculator_.GetMemory();
+    active_number_ = memory_number_;
     input_number_.clear();
     ui_->l_result->setText(QString::number(active_number_));
 }
 
 void MainWindow::OnMemoryClearClicked()
 {
-    calculator_.ClearMemory();
+    has_memory_ = false;
+    memory_number_ = 0;
     ui_->l_memory->clear();
 }

@@ -27,10 +27,6 @@ public:
     MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
 
-    void SetText(const QString& text);
-    void AddText(const QString& suffix);
-    void SetOperation(Operation operation);
-
 private slots:
     void OnDigitClicked();
     void OnDotClicked();
@@ -44,9 +40,15 @@ private slots:
     void OnMemoryClearClicked();
 
 private:
+    void SetText(const QString& text);
+    void AddText(const QString& suffix);
+    void SetOperation(Operation operation);
+
     Ui::MainWindow* ui_;
     Calculator calculator_;
     QString input_number_;
     Number active_number_ = 0;
     Operation current_operation_ = Operation::NO_OPERATION;
+    Number memory_number_ = 0;
+    bool has_memory_ = false;
 };
